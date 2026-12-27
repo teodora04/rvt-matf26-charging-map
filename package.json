@@ -11,7 +11,8 @@
     "logs": "serverless logs --stage local --function",
     "info": "serverless info --stage local",
     "remove": "serverless remove --stage local",
-    "upload": "node scripts/upload-web.js"
+    "upload": "node scripts/upload-web.js",
+   "setup": "node scripts/setup.mjs"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",
