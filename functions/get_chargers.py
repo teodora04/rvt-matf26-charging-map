@@ -10,4 +10,21 @@ def handler(event, context):
     #       and normalize it exactly the way sync_chargers did when writing.
     # TODO: Query the table's GSI for that town. Not a Scan: it would read the whole table.
     # TODO: return json_response(200, {...}) with the chargers and how many there are
-    raise NotImplementedError
+    params = (event or {}).get("queryStringParameters") or {}
+    town = normalize_town(params.get("town"))
+    if not town:
+        return json_response(400, {"error": "Add ?town=<town> to the address"})
+
+    result = table.query(
+        IndexName="TownIndex",
+        KeyConditionExpression=Key("town").eq(town),
+    )
+    print(f"Town {town!r} Count {result['Count']} ScannedCount {result['ScannedCount']}")
+    return json_response(
+        200,
+        {
+            "town": town,
+            "count": result["Count"],
+            "chargers": result["Items"],
+        },
+    )

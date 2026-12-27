@@ -84,12 +84,12 @@ resources:
         TableName: chargers-${sls:stage}
         BillingMode: PAY_PER_REQUEST
         AttributeDefinitions:
-          - AttributeName: charger_id
+          - AttributeName: chargerId
             AttributeType: S
           - AttributeName: town
             AttributeType: S
         KeySchema:
-          - AttributeName: charger_id
+          - AttributeName: chargerId
             KeyType: HASH
         GlobalSecondaryIndexes:
           - IndexName: TownIndex
