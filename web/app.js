@@ -27,7 +27,7 @@ const popupFor = (charger) => {
   const cityAndZip = [orNA(charger.town), orNA(charger.postcode)]
     .filter((v) => v !== "N/A")
     .join(" ");
-    
+
   const verifiedText =
     isVerified === true ? "Da" : isVerified === false ? "Ne" : "N/A";
 
@@ -75,23 +75,10 @@ const onlyVerifiedEl = document.querySelector("#only-verified");
 const minConnectorsEl = document.querySelector("#min-connectors");
 
 const renderMarkers = () => {
-  const onlyVerified = Boolean(onlyVerifiedEl?.checked);
-  const minConnectors = Number(minConnectorsEl?.value || 0);
-
-  const filtered = lastChargers.filter((charger) => {
-  const isVerified = charger.isVerified ?? charger.isRecentlyVerified;
-  if (onlyVerified && isVerified !== true) {
-    return false;
-  }
-  const rawPoints = charger.numPoints ?? charger.numberOfPoints;
-  const points = typeof rawPoints === "number" ? rawPoints : Number(rawPoints) || 0;
-  return points >= minConnectors;
-});
-
   markers.clearLayers();
   const bounds = [];
 
-  for (const charger of filtered) {
+  for (const charger of lastChargers) {
     if (typeof charger.latitude !== "number" || typeof charger.longitude !== "number") {
       continue;
     }
@@ -105,10 +92,7 @@ const renderMarkers = () => {
     map.fitBounds(bounds, { padding: [40, 40] });
   }
 
-  const hasActiveFilter = onlyVerified || minConnectors > 0;
-  status.textContent = hasActiveFilter
-    ? `Prikazano ${filtered.length} od ${lastTotalCount} punjača`
-    : `Prikazano ${lastTotalCount} punjača`;
+  status.textContent = `Prikazano ${lastTotalCount} punjača`;
 };
 
 // TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
@@ -121,11 +105,19 @@ const showChargers = (data) => {
 };
 
 const buildChargersUrl = (town) => {
+  if (!API_URL) return "";
   const trimmed = API_URL.replace(/\/+$/, "");
   const base = trimmed.endsWith("/chargers") ? trimmed : `${trimmed}/chargers`;
   const params = new URLSearchParams();
   if (town && town.trim()) {
     params.set("town", town.trim());
+  }
+  if (onlyVerifiedEl?.checked) {
+    params.set("verified", "true");
+  }
+  const minConnectors = Number(minConnectorsEl?.value || 0);
+  if (minConnectors > 0) {
+    params.set("minPoints", String(minConnectors));
   }
   return `${base}?${params.toString()}`;
 };
@@ -159,5 +151,13 @@ if (!API_URL) {
   status.textContent = "Dodaj ?api=<URL iz npm run url> na kraj adrese stranice.";
 }
 
-onlyVerifiedEl?.addEventListener("change", renderMarkers);
-minConnectorsEl?.addEventListener("change", renderMarkers);
+const reloadCurrentTown = () => {
+  const town = document.querySelector("#town").value;
+  if (!town.trim()) return;
+  loadChargers(town).catch((error) => {
+    status.textContent = `Greška: ${error.message}. Detalji su u konzoli browsera.`;
+  });
+};
+
+onlyVerifiedEl?.addEventListener("change", reloadCurrentTown);
+minConnectorsEl?.addEventListener("change", reloadCurrentTown);
