@@ -17,7 +17,19 @@
       <p id="status"></p>
     </header>
 
-    <main id="map"></main>
+    <main id="map">
+      <div id="map-legend" class="map-legend" aria-label="Legenda markera">
+      <div class="map-legend__title">Legenda</div>
+      <div class="map-legend__item">
+        <span class="map-legend__dot map-legend__dot--verified"></span>
+        <span>Verifikovan</span>
+      </div>
+      <div class="map-legend__item">
+        <span class="map-legend__dot map-legend__dot--unverified"></span>
+        <span>Nije verifikovan / N/A</span>
+      </div>
+    </div>
+    </main>
 
     <footer>
       Podaci: <a href="https://openchargemap.org" target="_blank" rel="noopener">Open Charge Map</a>

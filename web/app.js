@@ -47,6 +47,25 @@ const popupFor = (charger) => {
   return popup;
 };
 
+const markerStyleFor = (charger) => {
+  if (charger.isVerified === true) {
+    return {
+      radius: 8,
+      color: "#14532d",
+      weight: 2,
+      fillColor: "#16a34a",
+      fillOpacity: 0.9,
+    };
+  }
+  return {
+    radius: 7,
+    color: "#374151",
+    weight: 2,
+    fillColor: "#6b7280",
+    fillOpacity: 0.85,
+  };
+};
+
 // TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
 //       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
 // const showChargers = (data) => { ... };
@@ -59,7 +78,7 @@ const showChargers = (data) => {
     if (typeof charger.latitude !== "number" || typeof charger.longitude !== "number") {
       continue;
     }
-    L.marker([charger.latitude, charger.longitude])
+    L.circleMarker([charger.latitude, charger.longitude], markerStyleFor(charger))
       .bindPopup(popupFor(charger))
       .addTo(markers);
     bounds.push([charger.latitude, charger.longitude]);
