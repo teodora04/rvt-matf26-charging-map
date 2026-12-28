@@ -11,6 +11,21 @@
     <header>
       <h1>EV punjači u Srbiji</h1>
       <form id="search">
+        <div id="filters" class="filters">
+        <label>
+          <input id="only-verified" type="checkbox" />
+          Samo verifikovani
+        </label>
+        <label>
+          Min. priključaka:
+          <select id="min-connectors">
+            <option value="0" selected>Sve</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+      </div>
         <input id="town" type="text" placeholder="Grad, npr. Beograd" value="Beograd" />
         <button>Pretraži</button>
       </form>

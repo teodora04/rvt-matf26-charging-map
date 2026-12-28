@@ -19,24 +19,25 @@ const orNA = (value) =>
 
 const popupFor = (charger) => {
   const popup = document.createElement("div");
+  const id = charger.id ?? charger.chargerId;
+  const address = charger.address ?? charger.addressLine1;
+  const numPoints = charger.numPoints ?? charger.numberOfPoints;
+  const isVerified = charger.isVerified ?? charger.isRecentlyVerified;
+
   const cityAndZip = [orNA(charger.town), orNA(charger.postcode)]
     .filter((v) => v !== "N/A")
     .join(" ");
-
+    
   const verifiedText =
-    charger.isVerified === true
-      ? "Da"
-      : charger.isVerified === false
-        ? "Ne"
-        : "N/A";
+    isVerified === true ? "Da" : isVerified === false ? "Ne" : "N/A";
 
   const rows = [
     ["Naziv", orNA(charger.title)],
-    ["Adresa", orNA(charger.address)],
+    ["Adresa", orNA(address)],
     ["Grad i poštanski broj", cityAndZip || "N/A"],
-    ["Broj priključaka", orNA(charger.numPoints)],
+    ["Broj priključaka", orNA(numPoints)],
     ["Verifikovan", verifiedText],
-    ["ID", orNA(charger.id)],
+    ["ID", orNA(id)],
   ];
 
   for (const [label, value] of rows) {
@@ -48,7 +49,8 @@ const popupFor = (charger) => {
 };
 
 const markerStyleFor = (charger) => {
-  if (charger.isVerified === true) {
+  const isVerified = charger.isVerified ?? charger.isRecentlyVerified;
+  if (isVerified === true) {
     return {
       radius: 8,
       color: "#14532d",
@@ -66,15 +68,30 @@ const markerStyleFor = (charger) => {
   };
 };
 
-// TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
-//       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
-// const showChargers = (data) => { ... };
-const showChargers = (data) => {
-  const chargers = Array.isArray(data.chargers) ? data.chargers : [];
-  markers.clearLayers();
+let lastChargers = [];
+let lastTotalCount = 0;
 
+const onlyVerifiedEl = document.querySelector("#only-verified");
+const minConnectorsEl = document.querySelector("#min-connectors");
+
+const renderMarkers = () => {
+  const onlyVerified = Boolean(onlyVerifiedEl?.checked);
+  const minConnectors = Number(minConnectorsEl?.value || 0);
+
+  const filtered = lastChargers.filter((charger) => {
+  const isVerified = charger.isVerified ?? charger.isRecentlyVerified;
+  if (onlyVerified && isVerified !== true) {
+    return false;
+  }
+  const rawPoints = charger.numPoints ?? charger.numberOfPoints;
+  const points = typeof rawPoints === "number" ? rawPoints : Number(rawPoints) || 0;
+  return points >= minConnectors;
+});
+
+  markers.clearLayers();
   const bounds = [];
-  for (const charger of chargers) {
+
+  for (const charger of filtered) {
     if (typeof charger.latitude !== "number" || typeof charger.longitude !== "number") {
       continue;
     }
@@ -88,8 +105,19 @@ const showChargers = (data) => {
     map.fitBounds(bounds, { padding: [40, 40] });
   }
 
-  const count = typeof data.count === "number" ? data.count : chargers.length;
-  status.textContent = `Prikazano ${count} punjača`;
+  const hasActiveFilter = onlyVerified || minConnectors > 0;
+  status.textContent = hasActiveFilter
+    ? `Prikazano ${filtered.length} od ${lastTotalCount} punjača`
+    : `Prikazano ${lastTotalCount} punjača`;
+};
+
+// TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
+//       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
+// const showChargers = (data) => { ... };
+const showChargers = (data) => {
+  lastChargers = Array.isArray(data.chargers) ? data.chargers : [];
+  lastTotalCount = typeof data.count === "number" ? data.count : lastChargers.length;
+  renderMarkers();
 };
 
 const buildChargersUrl = (town) => {
@@ -130,3 +158,6 @@ document.querySelector("#search").addEventListener("submit", (event) => {
 if (!API_URL) {
   status.textContent = "Dodaj ?api=<URL iz npm run url> na kraj adrese stranice.";
 }
+
+onlyVerifiedEl?.addEventListener("change", renderMarkers);
+minConnectorsEl?.addEventListener("change", renderMarkers);
