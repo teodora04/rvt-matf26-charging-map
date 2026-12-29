@@ -24,9 +24,8 @@ const popupFor = (charger) => {
   const numPoints = charger.numPoints ?? charger.numberOfPoints;
   const isVerified = charger.isVerified ?? charger.isRecentlyVerified;
 
-  const cityAndZip = [orNA(charger.town), orNA(charger.postcode)]
-    .filter((v) => v !== "N/A")
-    .join(" ");
+  const townText = charger.townRaw ?? (charger.town === "unknown" ? null : charger.town);
+  const cityAndZip = `${orNA(townText)}, ${orNA(charger.postcode)}`;
 
   const verifiedText =
     isVerified === true ? "Da" : isVerified === false ? "Ne" : "N/A";
